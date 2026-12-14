@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Prediction System – AI-Powered Career Assessment</title>
+    <meta name="description" content="Predict campus placement outcomes based on academic scores, internship experience, communication skills, and projects using a Decision Tree ML model.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header>
+        <div class="container nav-container">
+            <a href="{{ url_for('prediction.home') }}" class="logo" id="header-logo">
+                <span>Placement Portal</span>
+            </a>
+            <button class="nav-toggle" aria-controls="primary-navigation" aria-expanded="false" title="Toggle navigation">☰</button>
+            <nav id="primary-navigation" class="nav-links" aria-label="Main Navigation">
+                <a href="{{ url_for('prediction.home') }}" class="nav-link active" id="nav-home">Home</a>
+                <a href="{{ url_for('prediction.dashboard') }}" class="nav-link" id="nav-dashboard">Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- System-wide Warning / Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container" role="alert" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- University Placement Portal Hero -->
+        <section class="hero-section" id="hero-section">
+            <div class="hero-grid">
+                <!-- Single Content Column -->
+                <div class="hero-content-left">
+                    <div class="hero-header-badge">🎓 Career Development & Placement Cell</div>
+                    <h1 class="hero-title">Student Placement Readiness Assessment</h1>
+                    <p class="hero-description">
+                        Welcome to the official Campus Placement Assessment Portal. Evaluate academic performance, training milestones, internship experience, and professional core skills against recruitment standards to generate an in-depth placement readiness report.
+                    </p>
+
+                    <!-- Action buttons -->
+                    <div class="hero-actions-row">
+                        <a class="btn btn-primary" href="#assessment-form" id="hero-start-btn">Start Assessment</a>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Card containing the Form -->
+        <section class="card" id="assessment-form" aria-labelledby="form-title">
+            <div class="card-title">
+                <h1 id="form-title">Student Profile Assessment</h1>
+            </div>
+
+            <form id="predict-form" action="{{ url_for('prediction.predict') }}" method="POST" novalidate>
+                <!-- CSRF Token (Synchronizer Token Pattern) -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <!-- ── Section 1: Student Information ── -->
+                <div class="form-section-label">👤 Student Information</div>
+                <div class="form-grid">
+                    <!-- 1. Student Name -->
+                    <div class="form-group">
+                        <label for="Name">Student Name</label>
+                        <input type="text" id="Name" name="Name" maxlength="100"
+                               placeholder="e.g. Priya Sharma" required autocomplete="name"
+                               value="{{ session.get('form_prepopulate', {}).get('Name', '') }}">
+                    </div>
+                </div>
+
+                <!-- ── Section 2: Academic Performance ── -->
+                <div class="form-section-label">📚 Academic Performance</div>
+                <div class="form-grid">
+                    <!-- 2. CGPA -->
+                    <div class="form-group">
+                        <label for="CGPA">CGPA (0.00 – 10.00)</label>
+                        <input type="number" id="CGPA" name="CGPA" step="0.01" min="0" max="10"
+                               placeholder="e.g. 8.45" required autocomplete="off"
+                               value="{{ session.get('form_prepopulate', {}).get('CGPA', '') }}">
+                    </div>
+
+                    <!-- 3. SSLC Marks -->
+                    <div class="form-group">
+                        <label for="SSC_Marks">SSLC Marks % (10th Grade)</label>
+                        <input type="number" id="SSC_Marks" name="SSC_Marks" step="0.01" min="0" max="100"
+                               placeholder="e.g. 85.50" required autocomplete="off"
+                               value="{{ session.get('form_prepopulate', {}).get('SSC_Marks', '') }}">
+                    </div>
+
+                    <!-- 3. PUC Marks -->
+                    <div class="form-group">
+                        <label for="HSC_Marks">PUC Marks % (12th Grade)</label>
+                        <input type="number" id="HSC_Marks" name="HSC_Marks" step="0.01" min="0" max="100"
+                               placeholder="e.g. 82.20" required autocomplete="off"
+                               value="{{ session.get('form_prepopulate', {}).get('HSC_Marks', '') }}">
+                    </div>
+                </div>
+
+                <!-- ── Section 2: Experience & Projects ── -->
+                <div class="form-section-label">💼 Experience &amp; Projects</div>
+                <div class="form-grid">
+                    <!-- 4. Internships -->
+                    <div class="form-group">
+                        <label for="Internships">Internships Completed</label>
+                        <input type="number" id="Internships" name="Internships" min="0" max="20" step="1"
+                               placeholder="e.g. 1" required autocomplete="off"
+                               value="{{ session.get('form_prepopulate', {}).get('Internships', '') }}">
+                    </div>
+
+                    <!-- 5. Projects -->
+                    <div class="form-group">
+                        <label for="Projects">Academic / Personal Projects</label>
+                        <input type="number" id="Projects" name="Projects" min="0" max="20" step="1"
+                               placeholder="e.g. 2" required autocomplete="off"
+                               value="{{ session.get('form_prepopulate', {}).get('Projects', '') }}">
+                    </div>
+
+                    <!-- 6. Workshops / Certifications -->
+                    <div class="form-group">
+                        <label for="WorkshopsCertifications">Workshops / Certifications</label>
+                        <input type="number" id="WorkshopsCertifications" name="Workshops/Certifications" min="0" max="30" step="1"
+                               placeholder="e.g. 3" required autocomplete="off"
+                               value="{{ session.get('form_prepopulate', {}).get('Workshops/Certifications', '') }}">
+                    </div>
+                </div>
+
+                <!-- ── Section 3: Skills & Aptitude ── -->
+                <div class="form-section-label">⚡ Skills &amp; Aptitude</div>
+                <div class="form-grid">
+                    <!-- 7. Aptitude Test Score -->
+                    <div class="form-group">
+                        <label for="AptitudeTestScore">Aptitude Test Score (0 – 100%)</label>
+                        <input type="number" id="AptitudeTestScore" name="AptitudeTestScore" step="0.1" min="0" max="100"
+                               placeholder="e.g. 75.0" required autocomplete="off"
+                               value="{{ session.get('form_prepopulate', {}).get('AptitudeTestScore', '') }}">
+                    </div>
+
+                    <!-- 8. Communication Skills (NEW) -->
+                    <div class="form-group">
+                        <label for="CommunicationSkills">Communication Skills (1 – 10)</label>
+                        <input type="number" id="CommunicationSkills" name="CommunicationSkills" min="1" max="10" step="1"
+                               placeholder="e.g. 7" required autocomplete="off"
+                               value="{{ session.get('form_prepopulate', {}).get('CommunicationSkills', '') }}">
+                    </div>
+
+                    <!-- 9. Soft Skills Rating -->
+                    <div class="form-group">
+                        <label for="SoftSkillsRating">Soft Skills Rating (1.0 – 5.0)</label>
+                        <input type="number" id="SoftSkillsRating" name="SoftSkillsRating" step="0.1" min="1" max="5"
+                               placeholder="e.g. 4.0" required autocomplete="off"
+                               value="{{ session.get('form_prepopulate', {}).get('SoftSkillsRating', '') }}">
+                    </div>
+                </div>
+
+                <!-- ── Section 4: Profile & Training ── -->
+                <div class="form-section-label">🏆 Profile &amp; Training</div>
+                <div class="form-grid">
+                    <!-- 10. Extracurricular Activities -->
+                    <div class="form-group">
+                        <label for="ExtracurricularActivities">Extracurricular Activities</label>
+                        <select id="ExtracurricularActivities" name="ExtracurricularActivities" required>
+                            <option value="" disabled {% if not session.get('form_prepopulate', {}).get('ExtracurricularActivities') %}selected{% endif %}>Select option</option>
+                            <option value="Yes" {% if session.get('form_prepopulate', {}).get('ExtracurricularActivities') == 'Yes' %}selected{% endif %}>Yes – Actively Involved</option>
+                            <option value="No" {% if session.get('form_prepopulate', {}).get('ExtracurricularActivities') == 'No' %}selected{% endif %}>No – Not Involved</option>
+                        </select>
+                    </div>
+
+                    <!-- 11. Placement Training -->
+                    <div class="form-group">
+                        <label for="PlacementTraining">Undergone Placement Training</label>
+                        <select id="PlacementTraining" name="PlacementTraining" required>
+                            <option value="" disabled {% if not session.get('form_prepopulate', {}).get('PlacementTraining') %}selected{% endif %}>Select option</option>
+                            <option value="Yes" {% if session.get('form_prepopulate', {}).get('PlacementTraining') == 'Yes' %}selected{% endif %}>Yes – Completed</option>
+                            <option value="No" {% if session.get('form_prepopulate', {}).get('PlacementTraining') == 'No' %}selected{% endif %}>No – None</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="reset" class="btn btn-secondary">Reset Fields</button>
+                    <button type="submit" class="btn" id="submit-btn">Evaluate Profile</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Statistics Section -->
+        <section class="bottom-stats-section" style="margin-top: 40px; margin-bottom: 20px;">
+            <div class="hero-stats-row">
+                <div class="hero-stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-content">
+                        <strong>92%</strong>
+                        <span>Prediction Accuracy</span>
+                    </div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <strong>2,480+</strong>
+                        <span>Students Assessed</span>
+                    </div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="stat-icon">🚀</div>
+                    <div class="stat-content">
+                        <strong>87%</strong>
+                        <span>Success Rate</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+[
+    {
+        "CGPA": 8.6,
+        "Internships": 1,
+        "Projects": 2,
+        "Workshops/Certifications": 4,
+        "AptitudeTestScore": 75.0,
+        "SoftSkillsRating": 4.5,
+        "ExtracurricularActivities": "Yes",
+        "PlacementTraining": "No",
+        "SSC_Marks": 87.1,
+        "HSC_Marks": 82.23,
+        "prediction": "Placed",
+        "confidence": 96.15,
+        "recommendations": {
+            "summary": "Congratulations! Your profile meets the criteria for successful placement. To maximize your chances of getting placed in top-tier or product-based companies, focus on advanced topics like System Design, Data Structures & Algorithms, and Mock Interviews.",
+            "priority_actions": [
+                "Enroll in mock placement drives, resume review sessions, and career preparation bootcamps."
+            ],
+            "strengths": [
+                "Outstanding academic standing (CGPA: 8.6). You easily meet standard screening cutoffs.",
+                "Practical industry experience with 1 internship(s). This is highly attractive to recruiters.",
+                "Strong communication and interpersonal skills (Rating: 4.5/5). You'll perform well in HR and behavioral rounds."
+            ],
+            "critical_improvements": [
+                "Missed out on formal placement training."
+            ]
+        },
+        "timestamp": "2026-06-03T14:51:32.853587"
+    },
+    {
+        "CGPA": 6.5,
+        "Internships": 1,
+        "Projects": 2,
+        "Workshops/Certifications": 2,
+        "AptitudeTestScore": 80.0,
+        "SoftSkillsRating": 2.0,
+        "ExtracurricularActivities": "Yes",
+        "PlacementTraining": "Yes",
+        "SSC_Marks": 62.0,
+        "HSC_Marks": 72.0,
+        "prediction": "NotPlaced",
+        "confidence": 54.55,
+        "recommendations": {
+            "summary": "Based on the model prediction, your profile currently faces placement challenges. Do not be discouraged! By addressing the key areas highlighted in the improvements list, you can substantially improve your chances before the actual placement season starts.",
+            "priority_actions": [
+                "Work on academic grades in current/upcoming semesters to push your CGPA above 7.0.",
+                "Participate in mock interviews, group discussions, and focus on coding walk-through explanations."
+            ],
+            "strengths": [
+                "Practical industry experience with 1 internship(s). This is highly attractive to recruiters.",
+                "Excellent analytical skills (Aptitude Score: 80%). You are highly likely to clear initial assessment rounds.",
+                "Proactive preparation by attending campus placement training sessions."
+            ],
+            "critical_improvements": [
+                "Your CGPA is 6.5. Many companies set a minimum threshold of 7.0 or 7.5 for shortlisting.",
+                "Soft skills rating (2.0/5) could limit interview performance."
+            ]
+        },
+        "timestamp": "2026-06-03T15:00:30.035645"
+    }
+]

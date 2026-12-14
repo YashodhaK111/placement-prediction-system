@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Analytics Dashboard – Placement Portal</title>
+    <meta name="description" content="View all historical student placement predictions and analytics from the Placement Prediction System.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header>
+        <div class="container nav-container">
+            <a href="{{ url_for('prediction.home') }}" class="logo" id="header-logo-dashboard">
+                <span>Placement Portal</span>
+            </a>
+            <button class="nav-toggle" aria-controls="primary-navigation" aria-expanded="false" title="Toggle navigation">☰</button>
+            <nav id="primary-navigation" class="nav-links" aria-label="Main Navigation">
+                <a href="{{ url_for('prediction.home') }}" class="nav-link" id="nav-home-dash">Home</a>
+                <a href="{{ url_for('prediction.dashboard') }}" class="nav-link active" id="nav-dashboard-dash">Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Summary Statistics (hidden until records exist) -->
+        {% set total = predictions | length %}
+        {% if total > 0 %}
+        <section class="card" aria-labelledby="summary-title" style="margin-top: 20px;">
+            <div class="card-title">
+                <h2 id="summary-title">Performance Analytics</h2>
+            </div>
+
+            {% set placed = namespace(count=0) %}
+            {% for pred in predictions %}
+                {% if pred.prediction == 'Placed' %}
+                    {% set placed.count = placed.count + 1 %}
+                {% endif %}
+            {% endfor %}
+
+            {% set placement_rate = (placed.count / total * 100) | round(1) %}
+
+            <div class="dashboard-summary">
+                <div class="summary-tile summary-total" id="tile-total">
+                    <div class="summary-label">Total Assessments</div>
+                    <div class="summary-value" id="val-total">{{ total }}</div>
+                    <div class="summary-note">Across all saved student profiles</div>
+                </div>
+                <div class="summary-tile summary-placed" id="tile-placed">
+                    <div class="summary-label">Predicted Placed</div>
+                    <div class="summary-value" id="val-placed">{{ placed.count }}</div>
+                    <div class="summary-note">Expected placement outcomes</div>
+                </div>
+                <div class="summary-tile summary-notplaced" id="tile-notplaced">
+                    <div class="summary-label">Not Placed</div>
+                    <div class="summary-value" id="val-notplaced">{{ total - placed.count }}</div>
+                    <div class="summary-note">Profiles that require stronger preparation</div>
+                </div>
+                <div class="summary-tile summary-rate" id="tile-rate">
+                    <div class="summary-label">Placement Rate</div>
+                    <div class="summary-value" id="val-rate">{{ placement_rate }}%</div>
+                    <div class="summary-note">Estimated success rate from the model</div>
+                </div>
+            </div>
+        </section>
+        {% else %}
+        <section class="card" style="margin-top: 20px;">
+            <div class="card-title">
+                <h2>No Analytics Yet</h2>
+            </div>
+            <div style="padding: 18px;">
+                <p>Performance metrics will be displayed once student profiles are assessed.</p>
+                <a href="{{ url_for('prediction.home') }}" class="btn">Evaluate First Profile</a>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Prediction History Table -->
+        <section class="card" aria-labelledby="records-title">
+            <div class="card-title">
+                <h2 id="records-title">Student Profile Registry</h2>
+                <a href="{{ url_for('prediction.home') }}" class="btn"
+                   style="margin-top: 0; padding: 8px 18px; font-size: 0.9rem;" id="btn-new-assessment">
+                    + Evaluate New Profile
+                </a>
+            </div>
+
+            <div class="table-wrapper" {% if not predictions %}style="display: none;"{% endif %}>
+                <table id="predictions-table">
+                    <thead>
+                        <tr>
+                            <th>Date / Time</th>
+                            <th>Name</th>
+                            <th>CGPA</th>
+                            <th>Internships</th>
+                            <th>Projects</th>
+                            <th>Aptitude</th>
+                            <th>Comm. Skills</th>
+                            <th>Soft Skills</th>
+                            <th>Training</th>
+                            <th>SSC / HSC</th>
+                            <th>Prediction</th>
+                            <th>Confidence</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if predictions %}
+                            {% for record in predictions %}
+                                <tr data-record-id="{{ record.id }}" data-prediction="{{ record.prediction }}">
+                                    <!-- Timestamp (ISO → readable, no direct user-controlled input rendered here) -->
+                                    <td style="color: var(--text-muted); font-size: 0.82rem;">
+                                        {{ record.timestamp[:10] }}&nbsp;{{ record.timestamp[11:16] }}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('prediction.view_report', record_id=record.id) }}" class="table-link">
+                                            {{ record.Name }}
+                                        </a>
+                                    </td>
+                                    <td style="font-weight: 600;">{{ "%.2f" | format(record.CGPA) }}</td>
+                                    <td>{{ record.Internships }}</td>
+                                    <td>{{ record.Projects }}</td>
+                                    <td>{{ record.AptitudeTestScore | int }}%</td>
+                                    <td>{{ record.CommunicationSkills }}/10</td>
+                                    <td>{{ "%.1f" | format(record.SoftSkillsRating) }}/5</td>
+                                    <td>
+                                        <span class="training-indicator {% if record.PlacementTraining == 'Yes' %}training-yes{% else %}training-no{% endif %}">
+                                            {{ record.PlacementTraining }}
+                                        </span>
+                                    </td>
+                                    <td>{{ record.SSC_Marks | int }}% / {{ record.HSC_Marks | int }}%</td>
+                                    <td>
+                                        <span class="status-badge {% if record.prediction == 'Placed' %}status-badge-placed{% else %}status-badge-notplaced{% endif %}">
+                                            {{ record.prediction }}
+                                        </span>
+                                    </td>
+                                    <td style="font-weight: 600; color: var(--accent);">
+                                        {{ record.confidence }}%
+                                    </td>
+                                    <td>
+                                        <form action="{{ url_for('prediction.delete_prediction') }}" method="POST" class="delete-form" data-record-id="{{ record.id }}" style="display:inline;">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <input type="hidden" name="record_id" value="{{ record.id }}">
+                                            <button type="submit" class="btn btn-secondary delete-btn" aria-label="Delete assessment {{ record.id }}" style="padding: 6px 10px; font-size: 0.85rem;">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="empty-state" class="empty-state-block{% if predictions %} empty-state-hidden{% endif %}">
+                <svg width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5"
+                     viewBox="0 0 24 24" style="margin-bottom: 18px; opacity: 0.4;"
+                     aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <p style="font-size: 1.1rem; margin-bottom: 18px;">No profile records registered.</p>
+                <a href="{{ url_for('prediction.home') }}" class="btn" id="btn-first-prediction">
+                    Evaluate First Profile
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

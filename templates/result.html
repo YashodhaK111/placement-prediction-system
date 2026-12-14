@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Report – Placement Portal</title>
+    <meta name="description" content="Your placement prediction result and personalised career recommendations.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="container nav-container">
+            <a href="{{ url_for('prediction.home') }}" class="logo" id="header-logo-result">
+                <span>Placement Portal</span>
+            </a>
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="{{ url_for('prediction.home') }}" class="nav-link" id="nav-home-result">Home</a>
+                <a href="{{ url_for('prediction.dashboard') }}" class="nav-link" id="nav-dashboard-result">Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ── Main Result Card ── -->
+        <section class="card" aria-labelledby="result-title">
+            <div class="card-title">
+                <h1 id="result-title">Assessment Report</h1>
+                <span class="status-badge {% if prediction == 'Placed' %}status-badge-placed{% else %}status-badge-notplaced{% endif %}"
+                      id="result-badge">
+                    {{ prediction }}
+                </span>
+            </div>
+
+            <!-- Logistic Curve Graph Section -->
+            <div style="max-width: 720px; margin: 20px auto 28px auto; border-bottom: 1px solid rgba(148, 163, 184, 0.12); padding-bottom: 28px;">
+                <div class="graph-container" style="background: rgba(255, 255, 255, 0.65); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);">
+                    <h3 class="graph-title" style="font-size: 1.1rem; font-weight: 600; color: var(--text-main); margin: 0 0 16px 0; text-align: center;">
+                        Placement Probability Analysis
+                    </h3>
+                    <canvas id="logisticCurveChart" style="max-height: 280px; margin-bottom: 12px;"></canvas>
+                    <div class="graph-legend" style="display: flex; gap: 16px; justify-content: center; font-size: 0.88rem; margin-top: 16px; flex-wrap: wrap;">
+                        <p style="display: flex; align-items: center; gap: 6px; color: var(--text-muted); margin: 0;">
+                            <span class="legend-dot curve-status" style="border-radius: 50%;"></span>
+                            Placement Probability Curve
+                        </p>
+                        <p style="display: flex; align-items: center; gap: 6px; color: var(--text-muted); margin: 0;">
+                            <span class="legend-dot {% if prediction == 'Placed' %}placed-status{% else %}notplaced-status{% endif %}" style="border-radius: 50%;"></span>
+                            Your Position: {{ prediction }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ── Submitted Profile Summary ── -->
+            <div style="margin-top: 28px;">
+                <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 12px;
+                            border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                    📋 Submitted Profile
+                </h3>
+                <div class="profile-grid" style="
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+                    gap: 10px;
+                    margin-top: 12px;
+                ">
+                    {% set profile_items = [
+                        ('Student Name',            features.Name,                    ''),
+                        ('CGPA',                    features.CGPA,                    ''),
+                        ('Internships',              features.Internships,              ''),
+                        ('Projects',                 features.Projects,                 ''),
+                        ('Workshops',                features['Workshops/Certifications'], ''),
+                        ('Aptitude Score',           features.AptitudeTestScore | int,  '%'),
+                        ('Communication Skills',     features.CommunicationSkills,      '/10'),
+                        ('Soft Skills Rating',       features.SoftSkillsRating,         '/5'),
+                        ('Extracurricular',          features.ExtracurricularActivities,''),
+                        ('Placement Training',       features.PlacementTraining,        ''),
+                        ('SSLC Marks',                features.SSC_Marks,                '%'),
+                        ('PUC Marks',                features.HSC_Marks,                '%')
+                    ] %}
+                    {% for label, value, suffix in profile_items %}
+                        <div class="profile-item-card">
+                            <div class="profile-item-label">
+                                {{ label }}
+                            </div>
+                            <div class="profile-item-value">
+                                {{ value }}{{ suffix }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ── Career Guidance & Recommendations ── -->
+            <div style="margin-top: 32px;">
+                <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 12px;
+                            border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                    🎯 Career Guidance &amp; Analysis
+                </h3>
+                <p style="font-size: 0.95rem; line-height: 1.6; color: var(--text-muted);
+                           margin-top: 12px; margin-bottom: 16px;" id="recs-summary">
+                    {{ recommendations.summary }}
+                </p>
+
+                <div class="recs-grid">
+                    <!-- Strengths -->
+                    <div class="recs-card" id="recs-strengths">
+                        <div class="recs-card-title strengths">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l5-5z"
+                                      clip-rule="evenodd" />
+                            </svg>
+                            <span>Profile Strengths</span>
+                        </div>
+                        <ul class="recs-list strengths-list">
+                            {% for strength in recommendations.strengths %}
+                                <li>{{ strength }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <!-- Areas of Improvement -->
+                    <div class="recs-card" id="recs-improvements">
+                        <div class="recs-card-title improvements">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                      d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                                      clip-rule="evenodd" />
+                            </svg>
+                            <span>Areas of Improvement</span>
+                        </div>
+                        <ul class="recs-list improvements-list">
+                            {% if recommendations.critical_improvements %}
+                                {% for imp in recommendations.critical_improvements %}
+                                    <li>{{ imp }}</li>
+                                {% endfor %}
+                            {% else %}
+                                <li>No critical improvements identified. Maintain your current profile!</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+
+                    <!-- Priority Actions -->
+                    <div class="recs-card" id="recs-actions">
+                        <div class="recs-card-title actions">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                                      clip-rule="evenodd" />
+                            </svg>
+                            <span>Priority Actions</span>
+                        </div>
+                        <ul class="recs-list actions-list">
+                            {% for action in recommendations.priority_actions %}
+                                <li>{{ action }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div style="display: flex; gap: 12px; justify-content: center;
+                        margin-top: 32px; border-top: 1px solid var(--border-color);
+                        padding-top: 20px; flex-wrap: wrap;">
+                <a href="{{ url_for('prediction.home') }}" class="btn btn-secondary" id="btn-predict-again">
+                    ↺ Evaluate Another Profile
+                </a>
+                <a href="{{ url_for('prediction.dashboard') }}" class="btn" id="btn-view-history">
+                    📊 View Profile Registry
+                </a>
+            </div>
+        </section>
+    </main>
+
+
+
+
+    <script>
+        // Wait for Chart.js to load, then initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvasElement = document.getElementById('logisticCurveChart');
+            if (!canvasElement) {
+                console.warn('Chart canvas not found');
+                return;
+            }
+
+            const confidence = Number("{{ confidence }}");
+            const prediction = "{{ prediction }}";
+            
+            // Map student score based on prediction status
+            const readinessScore = prediction === "Placed" ? confidence : (100 - confidence);
+            
+            // Generate logistic curve data
+            const logisticData = [];
+            for (let i = 0; i <= 100; i++) {
+                // Logistic function: L / (1 + e^(-k(x-x0)))
+                const L = 100; // Curve's maximum value
+                const k = 0.08; // Steepness
+                const x0 = 50; // Midpoint
+                const logistic = L / (1 + Math.exp(-k * (i - x0)));
+                logisticData.push({ x: i, y: Math.round(logistic) });
+            }
+            
+            // Calculate the exact x-coordinate for the student's probability on the S-curve
+            // y = L / (1 + e^(-k(x-x0))) => x = x0 - (1/k) * ln(L/y - 1)
+            const clampedY = Math.max(0.1, Math.min(99.9, readinessScore));
+            const L = 100;
+            const k = 0.08;
+            const x0 = 50;
+            const calculatedX = x0 - (1 / k) * Math.log(L / clampedY - 1);
+            
+            // Create student score dataset (exact point on the S-curve)
+            const studentScoreData = [{ x: calculatedX, y: readinessScore }];
+            
+            const ctx = canvasElement.getContext('2d');
+            
+            const logisticChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Placement Probability Curve',
+                            data: logisticData,
+                            borderColor: '#0F766E',
+                            backgroundColor: 'rgba(15, 118, 110, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#0F766E',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: 'Your Position',
+                            data: studentScoreData,
+                            borderColor: 'transparent',
+                            backgroundColor: 'transparent',
+                            pointRadius: 10,
+                            pointBackgroundColor: '{% if prediction == "Placed" %}#16A34A{% else %}#DC2626{% endif %}',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 3,
+                            showLine: false,
+                            pointHoverRadius: 12
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    interaction: {
+                        mode: 'nearest',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            titleFont: { size: 13, weight: 'bold' },
+                            bodyFont: { size: 12 },
+                            cornerRadius: 8,
+                            usePointStyle: true,
+                            boxPadding: 6,
+                            callbacks: {
+                                title: function(context) {
+                                    // Custom tooltip title showing exact readiness score
+                                    const xVal = context[0].parsed.x;
+                                    return 'Readiness Score: ' + xVal.toFixed(1) + '%';
+                                },
+                                label: function(context) {
+                                    const datasetLabel = context.dataset.label || '';
+                                    const yVal = context.parsed.y;
+                                    const decimals = datasetLabel.includes('Position') ? 2 : 0;
+                                    return datasetLabel + ': ' + yVal.toFixed(decimals) + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            min: 0,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Readiness Score',
+                                font: { size: 12, weight: '600' },
+                                color: '#475569',
+                                padding: 8
+                            },
+                            grid: {
+                                color: 'rgba(226, 232, 240, 0.4)',
+                                drawBorder: true,
+                                drawTicks: true
+                            },
+                            ticks: {
+                                font: { size: 11 },
+                                color: '#64748b',
+                                stepSize: 20,
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Probability (%)',
+                                font: { size: 12, weight: '600' },
+                                color: '#475569',
+                                padding: 8
+                            },
+                            min: 0,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(226, 232, 240, 0.4)',
+                                drawBorder: true
+                            },
+                            ticks: {
+                                font: { size: 11 },
+                                color: '#64748b',
+                                stepSize: 20,
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
